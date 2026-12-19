@@ -6,6 +6,7 @@ import { cpuTemperature as checkCpuTemperature, currentLoad, mem } from "systemi
 import { defaultConfig } from "@/config";
 import { chunkString } from "@/utils/chunkString";
 import { Logger } from "@/utils/logger";
+import { isRemote, remoteExec } from "@/utils/remote";
 
 const execPromise = promisify(exec);
 
@@ -18,6 +19,8 @@ async function getSystemInfo() {
 }
 
 async function executeCommand(command: string) {
+  if (isRemote) return remoteExec(command, defaultConfig.cwd);
+
   try {
     const { stdout, stderr } = await execPromise(command, {
       cwd: defaultConfig.cwd,

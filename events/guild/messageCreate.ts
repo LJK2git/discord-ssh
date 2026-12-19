@@ -4,6 +4,7 @@ import { Client, EmbedBuilder, Message, TextChannel } from "discord.js";
 import { defaultConfig } from "@/config";
 import { execCommand } from "@/utils/execCommand";
 import { Logger } from "@/utils/logger";
+import { isRemote, remoteResolveDir } from "@/utils/remote";
 
 export async function messageCreate(client: Client, message: Message): Promise<void | Message<boolean>> {
   try {
@@ -19,16 +20,28 @@ export async function messageCreate(client: Client, message: Message): Promise<v
       const newCWD = args.join(" ");
       if (!newCWD) return;
 
-      const resolvedPath = path.resolve(defaultConfig.cwd, newCWD);
-      if (!fs.existsSync(resolvedPath)) {
-        const error = new EmbedBuilder() // prettier
-          .setDescription(`${defaultConfig.emojis.error} **Directory does not exist**`)
-          .setColor(defaultConfig.embedColor);
-        return message.reply({ embeds: [error] });
+      let resolvedPath: string;
+      if (isRemote) {
+        const result = await remoteResolveDir(defaultConfig.cwd, newCWD);
+        if (!result.ok) {
+          const error = new EmbedBuilder() // prettier
+            .setDescription(`${defaultConfig.emojis.error} **Directory does not exist**`)
+            .setColor(defaultConfig.embedColor);
+          return message.reply({ embeds: [error] });
+        }
+        resolvedPath = result.path;
+      } else {
+        resolvedPath = path.resolve(defaultConfig.cwd, newCWD);
+        if (!fs.existsSync(resolvedPath)) {
+          const error = new EmbedBuilder() // prettier
+            .setDescription(`${defaultConfig.emojis.error} **Directory does not exist**`)
+            .setColor(defaultConfig.embedColor);
+          return message.reply({ embeds: [error] });
+        }
       }
 
       try {
-        process.chdir(resolvedPath);
+        if (!isRemote) process.chdir(resolvedPath);
         if (defaultConfig.debugger.changeDir) Logger("event", `Changed directory from ${defaultConfig.cwd} to ${resolvedPath}`);
 
         const changedDirectory = new EmbedBuilder() // prettier

@@ -1,0 +1,18 @@
+services:
+  discord-ssh:
+    build: .
+    container_name: discord-ssh
+    restart: unless-stopped
+    init: true
+    env_file:
+      - .env
+    environment:
+      # Run shell commands on the host over SSH instead of inside this container.
+      SSH_HOST: host.docker.internal
+      SSH_USER: ${USER:-root}
+      SSH_PORT: "22"
+      SSH_KEY_PATH: /root/.ssh/id_discord_ssh
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ${HOME}/.ssh/discord-ssh:/root/.ssh/id_discord_ssh:ro

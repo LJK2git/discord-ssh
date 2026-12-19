@@ -44,6 +44,35 @@ I can also use it to run commands on my local machine.
 > [!NOTE]
 > Bot will not respond to messages in other channels or other members than you (bot owner) unless you change it in the `.env` file or in the code
 
+## 🐳 Docker
+
+1. Create and fill in the `.env` file (same as below)
+2. Build and start the container: `docker compose up -d --build`
+3. Watch the logs: `docker compose logs -f`
+
+Or with plain Docker:
+
+```sh
+docker build -t discord-ssh .
+docker run -d --name discord-ssh --restart unless-stopped --env-file .env discord-ssh
+```
+
+The included `docker-compose.yml` runs commands on your host machine over SSH (the container has an SSH client, not your filesystem):
+
+1. Make sure an SSH server is running on the host (`sudo systemctl enable --now sshd`)
+2. Authorize a key for the container:
+
+```sh
+ssh-keygen -t ed25519 -N "" -f ~/.ssh/discord-ssh -C "discord-ssh-docker"
+cat ~/.ssh/discord-ssh.pub >> ~/.ssh/authorized_keys
+```
+
+3. Start with `docker compose up -d --build`
+
+`docker-compose.yml` mounts `~/.ssh/discord-ssh` into the container and connects to `host.docker.internal` as `${USER}`. Set `CUSTOM_CWD` in `.env` to a path on the host (e.g. `/home/your-user`). You can override the target with `SSH_HOST`, `SSH_USER`, `SSH_PORT`, and `SSH_KEY_PATH` env variables.
+
+Without SSH (`SSH_HOST` unset), commands run inside the container. You can add tools to the `apt-get install` line in the `Dockerfile`.
+
 ## 🔐 `.env` config
 
 ```sh

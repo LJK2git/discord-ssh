@@ -3,7 +3,7 @@ import type { ColorResolvable } from "discord.js";
 export const defaultConfig = {
   channel: process.env.CHANNEL_ID, // Channel ID
   token: process.env.TOKEN, // Discord bot token
-  cwd: process.env.CUSTOM_CWD || process.cwd(), // Custom working directory
+  cwd: process.env.CUSTOM_CWD || (process.env.SSH_HOST ? "~" : process.cwd()), // Custom working directory
   owners: [...(process.env.OWNERS_IDS?.split(",") ?? [])], // Array of owners IDs (separated by commas)
   embedColor: [88, 101, 242] as ColorResolvable, // Discord's blurple
   emojis: {
