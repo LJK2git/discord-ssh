@@ -95,12 +95,24 @@ CUSTOM_CWD="Default path to the bot's working directory (optional - remove this 
 > [!NOTE]
 > You can get your Discord user ID/Cannel ID by enabling `Developer Mode` in Discord settings and right-clicking on your profile or channel.
 
+## 🖥️ Interactive sessions
+
+Normal messages are one-shot shell commands. For interactive terminal programs (REPLs, TUIs, `python claude_ai_client.py`, etc.) start a persistent PTY session:
+
+1. Send `!session` (optionally `!session /path/to/dir`) to start an interactive shell in the current directory. When `SSH_HOST` is set (Docker mode), this opens a persistent `ssh -tt` connection to the host.
+2. Every message you send while the session is active is typed into the session as input. The bot keeps one embed updated with the current terminal screen (scrollback included).
+3. Use `!keys ctrl+c`, `!keys up`, `!keys tab`, `!keys enter`, etc. to send special keys.
+4. Use `!send <text>` to send text literally (e.g. `!send /account` if Discord's client intercepts messages starting with `/`).
+5. Use `!screen` to repost the current screen and `!exit` (or `!disconnect`) to close the session.
+
+Shell `exit` also ends the session automatically. Normal one-shot commands (including `cd`) work as before when no session is active.
+
 ## 🔩 Limitations
 
 - `sudo` / `su` commands are not supported, and probably never will be (for security reasons).
-- Text inputs are not supported (e.g. `nano`), but you can use `echo` to create/edit files.
-- Dynamic output is not supported (e.g. `top`, `htop`).
-- Colored output is not supported and will be stripped. Some commands may not work as expected.
+- Interactive programs require `!session` mode (see above); plain commands still have no stdin.
+- Dynamic output and colored output are stripped in one-shot mode; use `!session` mode for full-screen/ANSI terminal programs.
+- Nested `exit` in a session closes only the innermost program; the bot reports when the session process ends.
 
 > [!NOTE]
 > Changing directory (`cd`) is supported when it's at the beginning of a command (e.g. `cd /var/www && ls`)

@@ -16,13 +16,13 @@ function shellQuote(value: string): string {
   return `'${value.replace(/'/g, `'\\''`)}'`;
 }
 
-function shellPath(value: string): string {
+export function shellPath(value: string): string {
   if (value === "~") return "~";
   if (value.startsWith("~/")) return `~/${shellQuote(value.slice(2))}`;
   return shellQuote(value);
 }
 
-function sshArgs(): string[] {
+export function sshArgs(): string[] {
   return [
     "-p",
     sshConfig.port,
